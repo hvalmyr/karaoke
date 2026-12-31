@@ -1,0 +1,29 @@
+{
+  "status": {
+    "code": 0,
+    "msg": "Success"
+  },
+  "metadata": {
+    "music": [
+      {
+        "acrid": "fixture-acrid",
+        "title": "Signal Window",
+        "artists": [
+          {
+            "name": "Test Performer"
+          }
+        ],
+        "album": {
+          "name": "Fixture Album"
+        },
+        "duration_ms": 180000,
+        "play_offset_ms": 34900,
+        "db_begin_time_offset_ms": 30400,
+        "sample_begin_time_offset_ms": 400,
+        "db_end_time_offset_ms": 34700,
+        "sample_end_time_offset_ms": 4700,
+        "score": 100
+      }
+    ]
+  }
+}

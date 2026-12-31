@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#101311">
+  <meta name="description" content="Распознавание музыки через микрофон и синхронизированный текст песни.">
+  <title>Karaoke — слова к музыке</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23c9ef9c'/%3E%3Cpath d='M25 14h6v20l12-14h8L36 37l16 17h-9L31 40v14h-6z' fill='%23101311'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/css/app.css">
+  <script type="module" src="/static/js/app.js"></script>
+</head>
+<body data-state="idle">
+  <a class="skip-link" href="#main">К основному содержимому</a>
+  <div class="app-shell">
+    <header class="app-header">
+      <a class="wordmark" href="/" aria-label="Karaoke — главная">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M5 8v8M10 4v16M15 7v10M20 10v4" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+        </span>
+        karaoke<span class="wordmark-dot">.</span>
+      </a>
+      <div class="header-right">
+        <span class="header-caption">МУЗЫКА ВОКРУГ. СЛОВА РЯДОМ.</span>
+        <div class="connection-status" role="status" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="status-text">Готово к записи</span>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="main">
+      <div id="setup-notice" class="setup-notice" role="status" hidden>
+        <div>
+          <strong id="setup-title">Распознавание ещё не подключено</strong>
+          <p id="setup-message">Владелец сервиса должен завершить настройку. После этого можно начать запись.</p>
+        </div>
+        <button id="setup-retry" class="text-button" type="button">Проверить ещё раз</button>
+      </div>
+
+      <div id="notice" class="notice" role="alert" hidden>
+        <span class="notice-mark" aria-hidden="true">!</span>
+        <p id="notice-text"></p>
+        <button id="dismiss-notice" class="icon-button" type="button" aria-label="Закрыть сообщение">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+
+      <section class="stage" aria-label="Распознавание и текст">
+        <section id="capture-panel" class="capture-panel" aria-label="Текущий замер" hidden>
+          <div id="recording-level" class="capture-symbol" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
+          <div class="capture-content">
+            <div class="capture-heading">
+              <h2 id="capture-title">Разрешите доступ к микрофону</h2>
+              <span id="recording-progress-label" class="tabular" aria-hidden="true"></span>
+            </div>
+            <p id="capture-detail" role="status" aria-live="polite">Подтвердите запрос браузера. Запись ещё не началась.</p>
+            <progress id="recording-progress" class="recording-progress" value="0" max="1" aria-label="Прогресс записи" hidden></progress>
+          </div>
+          <button id="cancel-button" class="secondary-button cancel-button" type="button">Отмена</button>
+        </section>
+
+        <section id="welcome" class="welcome" aria-labelledby="welcome-title">
+          <div class="welcome-copy">
+            <p class="eyebrow"><span aria-hidden="true"></span> КАРАОКЕ ЧЕРЕЗ МИКРОФОН</p>
+            <h1 id="welcome-title">Музыка уже играет.<br><span>Слова появятся здесь.</span></h1>
+            <p class="welcome-description">Послушаем 5 секунд, определим трек и найдём строку, которая звучит сейчас.</p>
+            <button id="listen-button" class="listen-button" type="button">
+              <span class="listen-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><rect x="9" y="3" width="6" height="12" rx="3" stroke="currentColor" stroke-width="1.8"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              </span>
+              <span id="listen-label">Слушать</span>
+              <span class="listen-duration">5 сек</span>
+            </button>
+            <p class="privacy-note">Микрофон включается только на время замера.<br>Фрагмент отправляется сервису распознавания.</p>
+          </div>
+          <div class="welcome-art" aria-hidden="true">
+            <div class="sound-ring ring-one"></div>
+            <div class="sound-ring ring-two"></div>
+            <div class="sound-ring ring-three"></div>
+            <div class="sound-core">
+              <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <span class="art-caption">ЗВУК → СЛОВА</span>
+          </div>
+        </section>
+
+        <section id="track-panel" class="track-panel" aria-label="Распознанный трек" hidden>
+          <div class="track-information">
+            <p class="eyebrow">СЕЙЧАС ИГРАЕТ</p>
+            <h1 id="track-title" class="track-title"></h1>
+            <p class="track-credit"><span id="track-artist"></span><span id="track-album" hidden></span></p>
+          </div>
+          <div class="track-timing">
+            <span id="track-mode" class="mode-label">Синхронизация по строкам</span>
+            <p class="track-time tabular"><span id="track-position">—:—</span><span id="track-duration" hidden></span></p>
+          </div>
+        </section>
+
+        <section id="lyrics-panel" class="lyrics-panel" aria-label="Текст песни" hidden>
+          <div class="lyrics-topline">
+            <span id="playback-hint">Следим за музыкой</span>
+            <button id="follow-button" class="follow-button" type="button" hidden>
+              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 5.5 8 10.5l5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Следить за текстом
+            </button>
+          </div>
+          <div id="lyrics-scroll" class="lyrics-scroll" tabindex="0" aria-label="Строки песни, можно прокручивать">
+            <ol id="lyrics-list" class="lyrics-list"></ol>
+            <div id="plain-lyrics" class="plain-lyrics" hidden></div>
+            <div id="lyrics-empty" class="lyrics-empty" hidden>
+              <span class="empty-symbol" aria-hidden="true">♫</span>
+              <h2 id="lyrics-empty-title"></h2>
+              <p id="lyrics-empty-detail"></p>
+            </div>
+          </div>
+          <div class="lyrics-bottomline">
+            <span id="lyrics-caption">Текст следует за последним замером</span>
+            <span class="live-clock-label"><span aria-hidden="true"></span> <span id="clock-label">Позиция рассчитана</span></span>
+          </div>
+        </section>
+
+        <section id="control-panel" class="control-panel" aria-label="Настройка караоке" hidden>
+          <div class="offset-control">
+            <span class="control-label">ПОДСТРОЙКА ТЕКСТА</span>
+            <div class="offset-buttons" role="group" aria-label="Ручная подстройка">
+              <button id="offset-minus" class="offset-button" type="button" title="Показать текст позже на 0,5 секунды" aria-label="Текст позже на полсекунды">−0.5<span>s</span></button>
+              <output id="offset-value" class="offset-value tabular" aria-live="polite" aria-label="Текущая поправка">0.0 s</output>
+              <button id="offset-plus" class="offset-button" type="button" title="Показать текст раньше на 0,5 секунды" aria-label="Текст раньше на полсекунды">+0.5<span>s</span></button>
+            </div>
+          </div>
+          <div class="session-actions">
+            <button id="resync-button" class="resync-button" type="button">
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M16 8a6.2 6.2 0 0 0-10.6-2.4L3 8m0 0V3m0 5h5M4 12a6.2 6.2 0 0 0 10.6 2.4L17 12m0 0v5m0-5h-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Пересинхронизировать
+            </button>
+            <button id="new-track-button" class="secondary-button" type="button">Новый трек</button>
+          </div>
+        </section>
+      </section>
+
+      <footer class="app-footer">
+        <p>Пауза, перемотка или другая песня? Сделайте новый замер.</p>
+        <details class="help">
+          <summary>Как это работает</summary>
+          <div class="help-content">
+            <p>Включите музыку рядом с устройством и нажмите «Слушать». Через микрофон запишется короткий фрагмент для определения песни.</p>
+            <p>Если для этой версии песни есть текст с таймкодами, приложение будет выделять текущую строку. Если текст спешит, нажмите −0.5s. Если отстаёт — +0.5s.</p>
+            <p>После замера микрофон выключается. Изменения во внешнем проигрывателе приложение не слышит — после паузы или перемотки нажмите «Пересинхронизировать».</p>
+          </div>
+        </details>
+      </footer>
+    </main>
+  </div>
+  <noscript><p class="noscript-message">Для записи с микрофона и отображения караоке необходимо включить JavaScript.</p></noscript>
+</body>
+</html>
